@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "restore": {
+    "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj": {}
+  },
+  "projects": {
+    "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj",
+        "projectName": "MRP_Schauer",
+        "projectPath": "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj",
+        "packagesPath": "/Users/tobiasschauer/.nuget/packages/",
+        "outputPath": "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/tobiasschauer/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net10.0"
+        ],
+        "sources": {
+          "/opt/homebrew/Cellar/dotnet/10.0.106/libexec/library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net10.0": {
+            "targetAlias": "net10.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "all"
+        },
+        "SdkAnalysisLevel": "10.0.100"
+      },
+      "frameworks": {
+        "net10.0": {
+          "targetAlias": "net10.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/opt/homebrew/Cellar/dotnet/10.0.106/libexec/sdk/10.0.106/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
