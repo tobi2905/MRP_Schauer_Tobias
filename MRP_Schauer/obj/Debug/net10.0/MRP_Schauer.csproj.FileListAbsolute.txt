@@ -1,0 +1,15 @@
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/bin/Debug/net10.0/MRP_Schauer
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/bin/Debug/net10.0/MRP_Schauer.deps.json
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/bin/Debug/net10.0/MRP_Schauer.runtimeconfig.json
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/bin/Debug/net10.0/MRP_Schauer.dll
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/bin/Debug/net10.0/MRP_Schauer.pdb
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.GeneratedMSBuildEditorConfig.editorconfig
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.AssemblyInfoInputs.cache
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.AssemblyInfo.cs
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.csproj.CoreCompileInputs.cache
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.sourcelink.json
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.dll
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/refint/MRP_Schauer.dll
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.pdb
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/MRP_Schauer.genruntimeconfig.cache
+/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/Debug/net10.0/ref/MRP_Schauer.dll
