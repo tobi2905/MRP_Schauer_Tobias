@@ -10,42 +10,173 @@ internal class MediaLogic
 
     public MediaDTO GetMediaById(Guid mediaId)
     {
-        Media? targetMedia = _dbAccess.FetchMediaById(mediaId);
-        if (targetMedia == null)
-        {
-            return new MediaDTO("", "", 0);
-        }
+        Media? fetchedMedia = _dbAccess.FetchMediaById(mediaId);
 
-        MediaDTO returnMediaDto = new MediaDTO(targetMedia.GetTitle(), targetMedia.GetDescription(),
-            targetMedia.GetReleaseYear());
-        return returnMediaDto;
+        if (fetchedMedia == null)
+        {
+            return Failed("Media not found", 404);
+        }
+        
+        var dto = ConvertToDto(fetchedMedia);
+        dto.Success = true;
+        return dto;
     }
 
     public MediaDTO GetMediaByTitle(string title)
     {
-        Media? targetMedia = _dbAccess.FetchMediaByTitle(title);
-        if (targetMedia == null)
+        Media? fetchedMedia = _dbAccess.FetchMediaByTitle(title);
+
+        if (fetchedMedia == null)
         {
-            return new MediaDTO("", "", 0);
+            return Failed("Media not found", 404);
         }
 
-        MediaDTO returnMediaDto = new MediaDTO(targetMedia.GetTitle(), targetMedia.GetDescription(),
-            targetMedia.GetReleaseYear());
-        return returnMediaDto;
+        var dto = ConvertToDto(fetchedMedia);
+        dto.Success = true;
+        return dto;
     }
 
     public List<MediaDTO> GetAllMedia()
     {
-        List<Media> fetchedList = _dbAccess.GetAllMedia();
+        IReadOnlyList<Media> fetchedList = _dbAccess.GetAllMedia();
         List<MediaDTO> convertedList = new List<MediaDTO>();
-        if (fetchedList.Count != 0)
+
+        foreach (Media media in fetchedList)
         {
-            foreach (Media m in fetchedList)
-            {
-                convertedList.Add(new MediaDTO(m.GetTitle(), m.GetDescription(), m.GetReleaseYear()));
-            }
+            convertedList.Add(ConvertToDto(media));
         }
 
         return convertedList;
     }
+    
+    public List<MediaDTO>  GetUserMediaById(Guid userId)
+    {
+        IReadOnlyList<Media> fetchedList = _dbAccess.FetchUserMediaById(userId);
+        List<MediaDTO> convertedList = new List<MediaDTO>();
+
+        foreach (Media media in fetchedList)
+        {
+            convertedList.Add(ConvertToDto(media));
+        }
+
+        return convertedList;
+    }
+    
+    public MediaDTO CreateMedia(MediaDTO media)
+    {
+        if (!IsValid(media))
+        {
+            return Failed("Media type not correct", 400);
+        }
+ 
+        Guid newId = _dbAccess.CreateMedia(media);
+        
+        var dto = GetMediaById(newId);
+        dto.Success = true;
+        return dto;
+    }
+    
+    public MediaDTO UpdateMedia(MediaDTO media, Guid mediaId, Guid requestingUserId)
+    {
+        if (!IsValid(media))
+        {
+            return Failed("Media type not correct", 400);
+        }
+ 
+        Media? existingMedia = _dbAccess.FetchMediaById(mediaId);
+ 
+        if (existingMedia == null)
+        {
+            return Failed("Media not found", 404);
+        }
+ 
+        // only creator
+        if (existingMedia.UserId != requestingUserId)
+        {
+            return Failed("Forbidden", 403);
+        }
+ 
+        Guid updatedId = _dbAccess.UpdateMedia(media);
+ 
+        // Dto doesnt match stored media (fe game for movie)
+        if (updatedId == Guid.Empty)
+        {
+            return Failed("Bad Request, Media type doesnt match", 400);
+        }
+ 
+        var dto = GetMediaById(updatedId);
+        dto.Success = true;
+        return dto;
+    }
+    
+    public bool DeleteMedia(Guid mediaId, Guid requestingUserId)
+    {
+        Media? existingMedia = _dbAccess.FetchMediaById(mediaId);
+ 
+        if (existingMedia == null)
+        {
+            return false;
+        }
+ 
+        // only creator
+        if (existingMedia.UserId != requestingUserId)
+        {
+            return false;
+        }
+ 
+        return _dbAccess.DeleteMedia(mediaId);
+    }
+    
+    private bool IsValid(MediaDTO media)
+    {
+        if (string.IsNullOrWhiteSpace(media.Title))
+        {
+            return false;
+        }
+        if (media.ReleaseYear < 1800 || media.ReleaseYear > DateTime.Now.Year + 10)
+        {
+            return false;
+        }
+        if (media is MovieDTO movie && ((MediaDTO)movie).Runtime <= 0)
+        {
+            return false;
+        }
+        if (media is TvShowDTO tvShow && tvShow.EpisodeCount < 0)
+        {
+            return false;
+        }
+ 
+       
+        return media is MovieDTO || media is TvShowDTO || media is GameDTO;
+    }
+ 
+    private MediaDTO Failed(string message, int code)
+    {
+        MediaDTO failed = new MediaDTO();
+        failed.Success = false;
+        return failed;
+    }
+    
+    private MediaDTO ConvertToDto(Media media)
+    {
+        if (media is Movie movie)
+        {
+            return new MovieDTO(movie.Title, movie.Description, movie.ReleaseYear,
+                movie.MediaId, movie.Genre, movie.UserId, movie.Runtime);
+        }
+        if (media is TvShow tvShow)
+        {
+            return new TvShowDTO(tvShow.Title, tvShow.Description, tvShow.ReleaseYear,
+                tvShow.MediaId, tvShow.Genre, tvShow.UserId, tvShow.EpisodeCount);
+        }
+        if (media is Game game)
+        {
+            return new GameDTO(game.Title, game.Description, game.ReleaseYear,
+                game.MediaId, game.Genre, game.UserId, game.Platform);
+        }
+
+        throw new InvalidOperationException("Unknown media type");
+    }
+    
+
 }

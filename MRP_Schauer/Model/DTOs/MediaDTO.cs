@@ -1,30 +1,41 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using MRP_Schauer.Model.Enums;
+
 namespace MRP_Schauer.Model.DTOs;
 
 internal class MediaDTO
 {
-    private string _title;
-    private string _description;
-    private int _releaseYear;
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public int ReleaseYear { get; set; }
+    public Genre Genre { get; set; }
+    public Guid MediaId { get; set; }
+    public Guid UserId { get; set; }
+    
+    public MediaType MediaType { get; set; }
+    
+    public int Runtime { get; set; }
+    public Platform Platform { get; set; }
+    public int EpisodeCount { get; set; }
+    
+    public bool Success;
+    public string message;
+    public int status;
 
-    public string GetTitle()
+    public MediaDTO(string title, string description, int releaseYear, Guid mediaId, Genre genre, Guid userId)
     {
-        return _title;
+        this.Title = title;
+        this.Description = description;
+        this.ReleaseYear = releaseYear;
+        this.MediaId = mediaId;
+        this.Genre = genre;
+        this.UserId = userId;
     }
 
-    public string GetDescription()
+    public MediaDTO()
     {
-        return _description;
+        
     }
 
-    public int GetReleaseYear()
-    {
-        return _releaseYear;
-    }
-
-    public MediaDTO(string title, string description, int releaseYear)
-    {
-        this._title = title;
-        this._description = description;
-        this._releaseYear = releaseYear;
-    }
 }

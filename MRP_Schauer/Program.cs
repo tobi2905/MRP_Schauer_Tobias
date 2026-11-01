@@ -6,7 +6,8 @@ namespace MRP_Schauer
     {
         private static void Main(string[] args)
         {
-            API api = new API();
+            API api = new API("http://localhost:8080/");
+            api.Start();
 
             
         }

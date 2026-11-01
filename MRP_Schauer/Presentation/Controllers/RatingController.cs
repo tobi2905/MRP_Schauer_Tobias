@@ -1,47 +1,58 @@
-using MRP_Schauer.Presentation.Controllers.Interfaces;
+using System.Net;
 using MRP_Schauer.Model.DTOs;
 
 namespace MRP_Schauer.Presentation.Controllers;
 
-internal class RatingController : Controller, IGet<RatingDTO>, IPut, IDelete, IUpdate
+internal class RatingController : Controller
 {
     public RatingController() : base("Rating")
     {
         
     }
 
+    
     public override void run_endpoint()
     {
-        Console.WriteLine(this._endpointName+ " is running... ");
-    }
-
-    public RatingDTO GetById(Guid id)
-    {
-        return new RatingDTO();
     }
     
-    public RatingDTO GetByName(string name)
-    {
-        return new RatingDTO();
-    }
-
-    public List<RatingDTO> GetAll()
-    {
-        return new List<RatingDTO>();
-    }
-
-    public void DeleteById()
+    
+    public override ApiResponseDTO HandleRequest(string method, string[] pathParts, string body, HttpListenerRequest request)
     {
         
+ 
+        return NotFound();
     }
 
-    public void Put()
+    public ApiResponseDTO GetById(Guid id)
     {
-        
+        return new ApiResponseDTO(0, false, "Not implemented", "");
+    }
+    
+    public ApiResponseDTO GetByName(string name)
+    {
+        return new ApiResponseDTO(0, false, "Not implemented", "");
     }
 
-    public void Update()
+    public ApiResponseDTO GetAll()
     {
-        
+        return new ApiResponseDTO(0, false, "Not implemented", "");
+    }
+
+    public ApiResponseDTO DeleteById(Guid id)
+    {
+        return new ApiResponseDTO(0, false, "Not implemented", "");
+
+    }
+
+    public ApiResponseDTO Put()
+    {
+        return new ApiResponseDTO(0, false, "Not implemented", "");
+
+    }
+
+    public ApiResponseDTO Update()
+    {
+        return new ApiResponseDTO(0, false, "Not implemented", "");
+
     }
 }

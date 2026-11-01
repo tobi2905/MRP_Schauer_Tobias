@@ -4,11 +4,12 @@ namespace MRP_Schauer.Model;
 
 internal class Game : Media
 {
-    private Platform _platform;
+    public Platform Platform { get; set; }
 
     public Game(string title, string description, int releaseYear, Guid userId, Genre genre, Platform platform)
         : base(title, description, releaseYear, userId, genre)
     {
-        this._platform = platform;
+        this.Platform = platform;
     }
+    public Game(){}
 }

@@ -2,30 +2,15 @@ namespace MRP_Schauer.Model;
 
 internal class User
 {
-    private Guid _userId;
-    private string _username;
-    private string _passwordHash;
+    public Guid UserId{ get; set; }
+    public string Username { get; set; }
+    public string PasswordHash{ get; set; }
 
-    public User(string username, string password)
+    public User(string username)
     {
-        this._username = username;
-        //Insert Hash Function here later
-        this._passwordHash = password;
-        _userId = Guid.NewGuid();
+        this.Username = username;
+        UserId = Guid.NewGuid();
     }
-
-    public Guid GetUserId()
-    {
-        return _userId;
-    }
-
-    public string GetUsername()
-    {
-        return _username;
-    }
-
-    public string GetPasswordHash()
-    {
-        return _passwordHash;
-    }
+    
+    public User(){}
 }

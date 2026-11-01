@@ -4,11 +4,12 @@ namespace MRP_Schauer.Model;
 
 internal class TvShow : Media
 {
-    private int _episodeCount;
+    public int EpisodeCount { get; set; }
 
     public TvShow(string title, string description, int releaseYear, Guid userId, Genre genre, int episodeCount)
         : base(title, description, releaseYear, userId, genre)
     {
-        this._episodeCount = episodeCount;
+        this.EpisodeCount = episodeCount;
     }
+    public TvShow(){}
 }
