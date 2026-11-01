@@ -21,11 +21,12 @@ internal class API
         _controllers.Add(new MediaController());
         _controllers.Add(new UserController());
         // _controllers.Add(new RatingController());
-        
+        /** Test Artifacts
         foreach (Controller e in _controllers)
         {
             e.run_endpoint();
         }
+        **/
     }
     
     public void Start()
