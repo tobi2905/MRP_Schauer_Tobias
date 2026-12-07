@@ -133,6 +133,51 @@ internal sealed class MediaLogic
         return deleted;
     }
     
+    public List<MediaDTO> GetMediaByIds(IReadOnlyCollection<Guid> mediaIds)
+    {
+        return ConvertList(_dbAccess.FetchMediaByIds(mediaIds));
+    }
+    
+    // all filters are optional and combined with AND
+    public List<MediaDTO> SearchMedia(MediaFilterDTO filter)
+    {
+        IEnumerable<MediaDTO> result = GetAllMedia();
+
+        if (filter.Title != null)
+        {
+            result = result.Where(m => m.Title.Contains(filter.Title, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (filter.Genre != null)
+        {
+            result = result.Where(m => m.Genres.Contains(filter.Genre.Value));
+        }
+
+        if (filter.Type != null)
+        {
+            result = result.Where(m => m.MediaType == filter.Type);
+        }
+
+        if (filter.AgeRestriction != null)
+        {
+            result = result.Where(m => m.AgeRestriction <= filter.AgeRestriction);
+        }
+
+        if (filter.MinRating != null)
+        {
+            result = result.Where(m => m.AverageRating != null && m.AverageRating >= filter.MinRating);
+        }
+
+        result = filter.SortBy switch
+        {
+            "year"   => result.OrderByDescending(m => m.ReleaseYear),
+            "rating" => result.OrderByDescending(m => m.AverageRating ?? 0),
+            _        => result.OrderBy(m => m.Title)
+        };
+
+        return result.ToList();
+    }
+    
     private bool IsValid(MediaDTO media)
     {
         if (string.IsNullOrWhiteSpace(media.Title))

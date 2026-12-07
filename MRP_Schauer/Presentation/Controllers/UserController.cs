@@ -9,11 +9,13 @@ internal sealed class UserController : Controller
     private readonly UserLogic _userLogic;
     private readonly AuthService _authService;
     private readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+    private readonly ProfileLogic _profileLogic;
 
-    public UserController(UserLogic userLogic, AuthService authService) : base("User")
+    public UserController(UserLogic userLogic, AuthService authService, ProfileLogic profileLogic) : base("User")
     {
         _userLogic = userLogic;
         _authService = authService;
+        _profileLogic = profileLogic;
     }
 
     public void run_endpoint()
@@ -28,6 +30,9 @@ internal sealed class UserController : Controller
      * PUT  User/ -> Update User (username)      (token required)
      * GET  User/ -> Get All Users               (token required)
      * DELETE User/ -> Delete own User           (token required)
+     * GET User/Leaderboard -> Get Leaderboard
+     * Get User/profile/id -> get profile
+     * Get User/profile -> get own profile
      */
     public override ApiResponseDTO HandleRequest(RequestContext context)
     {
@@ -37,6 +42,8 @@ internal sealed class UserController : Controller
 
         if (method == "POST" && action == "login") return Login(context.Body);
         if (method == "POST" && action == "register") return Register(context.Body);
+        if (method == "GET" && action == "leaderboard") return Ok(_profileLogic.GetLeaderboard());
+        if (method == "GET" && path.Length == 2 && path[0] == "profile") return GetProfile(path[1]);
 
         if (context.UserId is not Guid userId) return Unauthorized();
 
@@ -45,6 +52,7 @@ internal sealed class UserController : Controller
         if (method == "PUT" && path.Length == 0) return UpdateUser(userId, context.Body);
         if (method == "GET" && path.Length == 0) return GetAllUsers();
         if (method == "DELETE" && path.Length == 0) return DeleteUser(userId);
+        if (method == "GET" && action == "profile") return ToProfileResponse(_profileLogic.GetProfile(userId));
 
         return NotFound();
  
@@ -174,6 +182,26 @@ internal sealed class UserController : Controller
         }
  
         return Ok(null, "User deleted");
+    }
+    
+    private ApiResponseDTO GetProfile(string idText)
+    {
+        if (!Guid.TryParse(idText, out Guid userId))
+        {
+            return Error(400, "Invalid user id");
+        }
+
+        return ToProfileResponse(_profileLogic.GetProfile(userId));
+    }
+
+    private static ApiResponseDTO ToProfileResponse(ProfileDTO profile)
+    {
+        if (!profile.Success)
+        {
+            return Error(profile.Status, profile.Message);
+        }
+
+        return Ok(profile);
     }
     
     

@@ -40,5 +40,16 @@ internal abstract class Controller
     
     public abstract ApiResponseDTO HandleRequest(RequestContext context);
 
+    
+    protected static ApiResponseDTO ToResponse(MediaDTO result, int successStatus = 200, string successMessage = "OK")
+    {
+        if (result.Success)
+        {
+            return new ApiResponseDTO(successStatus, true, successMessage, result);
+        }
+
+        int status = result.status == 0 ? 400 : result.status;
+        return Error(status, result.message ?? "Request failed");
+    }
   
 }

@@ -22,6 +22,7 @@ internal sealed class RatingController : Controller
     //   POST   /rating/{ratingId}/confirm    -> confirm comment    (media creator)
     //   POST   /rating/{ratingId}/like       -> like rating
     //   DELETE /rating/{ratingId}/like       -> remove like
+    //   GET /rating/user/{userId}
 
     public override ApiResponseDTO HandleRequest(RequestContext context)
     {
@@ -31,6 +32,7 @@ internal sealed class RatingController : Controller
         // public, token only decides who can see unconfirmed comments
         if (method == "GET" && path.Length == 1) return GetById(path[0], context.UserId);
         if (method == "GET" && path.Length == 2 && path[0] == "media") return GetByMedia(path[1], context.UserId);
+        if (method == "GET" && path.Length == 2 && path[0] == "user") return GetHistory(path[1], context.UserId);
 
         if (context.UserId is not Guid userId) return Unauthorized();
 
@@ -151,6 +153,16 @@ internal sealed class RatingController : Controller
         }
 
         return ToResponse(_ratingLogic.UnlikeRating(ratingId, userId), 200, "Like removed");
+    }
+    
+    private ApiResponseDTO GetHistory(string idText, Guid? requestingUserId)
+    {
+        if (!Guid.TryParse(idText, out Guid userId))
+        {
+            return Error(400, "Invalid user id");
+        }
+
+        return Ok(_ratingLogic.GetRatingHistory(userId, requestingUserId));
     }
 
     private static RatingDTOInbound? ReadBody(string body)

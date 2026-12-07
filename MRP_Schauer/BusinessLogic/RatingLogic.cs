@@ -265,6 +265,18 @@ internal sealed class RatingLogic
 
         return comment.Trim();
     }
+    
+    public List<RatingDTOOutbound> GetRatingHistory(Guid userId, Guid? requestingUserId)
+    {
+        List<RatingDTOOutbound> history = new List<RatingDTOOutbound>();
+
+        foreach (Rating rating in _ratingAccess.FetchRatingsByUser(userId))
+        {
+            history.Add(ToDto(rating, requestingUserId, GetMediaCreatorId(rating.MediaId)));
+        }
+
+        return history;
+    }
 
     private RatingDTOOutbound ToDto(Rating rating, Guid? requestingUserId, Guid mediaCreatorId)
     {

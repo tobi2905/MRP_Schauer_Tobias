@@ -105,4 +105,14 @@ internal sealed class MediaRepository : IMediaRepository
         db.SaveChanges();
         return true;
     }
+    
+    public IReadOnlyList<Media> FetchMediaByIds(IReadOnlyCollection<Guid> mediaIds)
+    {
+        List<Guid> idList = mediaIds.ToList();  
+
+        using MrpDbContext db = new MrpDbContext();
+        return db.Media.AsNoTracking()
+            .Where(m => idList.Contains(m.MediaId))
+            .ToList();
+    }
 }

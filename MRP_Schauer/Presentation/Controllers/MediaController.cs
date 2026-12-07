@@ -10,22 +10,17 @@ namespace MRP_Schauer.Presentation.Controllers;
 internal sealed class MediaController : Controller
 {
     private readonly MediaLogic _mediaLogic;
+    private readonly RecommendationLogic _recommendationLogic;
 
-    public MediaController(MediaLogic mediaLogic) : base("Media")
+    public MediaController(MediaLogic mediaLogic, RecommendationLogic recommendationLogic) : base("Media")
     {
         _mediaLogic = mediaLogic;
-    }
-
-    public void run_endpoint()
-    {
-   
-        var one = GetAll();
-        var two = GetById("aaaaaaaa-0000-0000-0000-000000000002");
-        var three = GetByName("Inception");
-        var four = GetUserMedia("22222222-2222-2222-2222-222222222222");
+        _recommendationLogic = recommendationLogic;
     }
     
-    //   GET /media                  -> GetAll
+    
+    //   GET /media?title=&genre=&type=&ageRestriction=&minRating=&sortBy=  -> search / filter (all optional)
+    //   GET /media/recommendations   -> recommendations for logged in user (token)
     //   GET /media/{id}             -> GetById
     //   GET /media/user/{id}        -> Get Media Created By User
     //   GET    /media/name/{title}  -> GetByName
@@ -43,7 +38,8 @@ internal sealed class MediaController : Controller
         string method = context.Method;
         string[] path = context.PathParts;
 
-        if (method == "GET" && path.Length == 0) return GetAll();
+        if (method == "GET" && path.Length == 0) return Search(context.Query);
+        if (method == "GET" && path.Length == 1 && path[0] == "recommendations") return GetRecommendations(context.UserId);
         if (method == "GET" && path.Length == 1) return GetById(path[0]);
         if (method == "GET" && path.Length == 2 && path[0] == "name") return GetByName(Uri.UnescapeDataString(path[1]));
         if (method == "GET" && path.Length == 2 && path[0] == "user") return GetUserMedia(path[1]);
@@ -73,9 +69,24 @@ internal sealed class MediaController : Controller
         return ToResponse(_mediaLogic.GetMediaByTitle(name));
     }
 
-    private ApiResponseDTO GetAll()
-    {        
-        return Ok(_mediaLogic.GetAllMedia());
+    private ApiResponseDTO Search(Dictionary<string, string> query)
+    {
+        if (!MediaFilterReader.TryRead(query, out MediaFilterDTO filter, out ApiResponseDTO? error))
+        {
+            return error!;
+        }
+
+        return Ok(_mediaLogic.SearchMedia(filter));
+    }
+
+    private ApiResponseDTO GetRecommendations(Guid? userId)
+    {
+        if (userId is not Guid id)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(_recommendationLogic.GetRecommendations(id));
     }
     
     private ApiResponseDTO GetUserMedia(string userIdText)
@@ -127,15 +138,6 @@ internal sealed class MediaController : Controller
         return ToResponse(_mediaLogic.UpdateMedia(media, mediaId, userId), 200, "Updated");
     }
     
-    private static ApiResponseDTO ToResponse(MediaDTO result, int successStatus = 200, string successMessage = "OK")
-    {
-        if (result.Success)
-        {
-            return new ApiResponseDTO(successStatus, true, successMessage, result);
-        }
-
-        int status = result.status == 0 ? 400 : result.status;
-        return Error(status, result.message ?? "Request failed");
-    }
+    
     
 }

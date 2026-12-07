@@ -90,21 +90,31 @@ internal sealed class API
         // pass to controller
         string? token = BearerToken.FromRequest(request);
         Guid? userId = _authService.Authenticate(token);
-
+        
+        // "?genre=action&type=game" -> { genre: action, type: game }
+        Dictionary<string, string> query = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string? key in request.QueryString.AllKeys)
+        {
+            if (key != null)
+            {
+                query[key] = request.QueryString[key] ?? "";
+            }
+        }
         // pass to controller
         RequestContext context = new RequestContext(
             request.HttpMethod,
             parts.Skip(1).ToArray(),
             body,
             userId,
-            token);
+            token,
+            query);
 
         return controller.HandleRequest(context);
     }
  
     private void SendResponse(HttpListenerResponse response, ApiResponseDTO apiResponse)
     {
-        string json = JsonSerializer.Serialize(apiResponse);
+        string json = JsonSerializer.Serialize(apiResponse, ApiJson.Options);
         byte[] buffer = Encoding.UTF8.GetBytes(json);
  
         response.StatusCode = apiResponse.Status;

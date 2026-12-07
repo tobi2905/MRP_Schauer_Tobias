@@ -12,6 +12,7 @@ public interface IMediaRepository
     internal Guid CreateMedia(MediaDTO media);
     internal Guid UpdateMedia(MediaDTO media);
     internal bool DeleteMedia(Guid mediaId);
+    internal IReadOnlyList<Media> FetchMediaByIds(IReadOnlyCollection<Guid> mediaIds);
 
 
 }

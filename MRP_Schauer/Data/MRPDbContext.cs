@@ -19,6 +19,7 @@ internal sealed class MrpDbContext : DbContext
     public DbSet<Rating> Ratings => Set<Rating>();
     public DbSet<Token> Tokens => Set<Token>();
     public DbSet<RatingLike> RatingLikes => Set<RatingLike>();
+    public DbSet<Favorite> Favorites => Set<Favorite>();
 
     private static DbContextOptions<MrpDbContext> BuildOptions()
     {
@@ -83,6 +84,15 @@ internal sealed class MrpDbContext : DbContext
             entity.ToTable("rating_likes");
             entity.HasKey(l => new { l.RatingId, l.UserId }); 
             entity.Property(l => l.CreatedAt)
+                .HasColumnType("timestamp")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+        
+        modelBuilder.Entity<Favorite>(entity =>
+        {
+            entity.ToTable("favorites");
+            entity.HasKey(f => new { f.UserId, f.MediaId });   // composite key
+            entity.Property(f => f.CreatedAt)
                 .HasColumnType("timestamp")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
