@@ -3,7 +3,7 @@ using MRP_Schauer.Model.Enums;
 
 namespace MRP_Schauer.Model;
 
-internal class Movie : Media
+internal sealed class Movie : Media
 {
     public int Runtime { get; set; }
 

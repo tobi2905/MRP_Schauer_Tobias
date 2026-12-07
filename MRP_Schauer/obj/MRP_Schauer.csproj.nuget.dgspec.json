@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj": {}
+    "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj": {}
   },
   "projects": {
-    "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj": {
+    "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj",
+        "projectUniqueName": "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj",
         "projectName": "MRP_Schauer",
-        "projectPath": "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/MRP_Schauer.csproj",
+        "projectPath": "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj",
         "packagesPath": "/Users/tobiasschauer/.nuget/packages/",
-        "outputPath": "/Users/tobiasschauer/repos/MRP_Schauer/MRP_Schauer/obj/",
+        "outputPath": "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/tobiasschauer/.nuget/NuGet/NuGet.Config"
@@ -20,7 +20,7 @@
           "net10.0"
         ],
         "sources": {
-          "/opt/homebrew/Cellar/dotnet/10.0.106/libexec/library-packs": {},
+          "/opt/homebrew/Cellar/dotnet/10.0.403/libexec/library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -39,7 +39,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
@@ -56,6 +56,22 @@
             "Microsoft.EntityFrameworkCore.Sqlite": {
               "target": "Package",
               "version": "[10.0.13, )"
+            },
+            "Microsoft.NET.Test.Sdk": {
+              "target": "Package",
+              "version": "[17.11.1, )"
+            },
+            "NSubstitute": {
+              "target": "Package",
+              "version": "[5.3.0, )"
+            },
+            "NUnit": {
+              "target": "Package",
+              "version": "[4.2.2, )"
+            },
+            "NUnit3TestAdapter": {
+              "target": "Package",
+              "version": "[4.6.0, )"
             },
             "Npgsql": {
               "target": "Package",
@@ -82,7 +98,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/opt/homebrew/Cellar/dotnet/10.0.106/libexec/sdk/10.0.106/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "/opt/homebrew/Cellar/dotnet/10.0.403/libexec/sdk/10.0.403/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

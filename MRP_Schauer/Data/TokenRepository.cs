@@ -4,7 +4,7 @@ namespace MRP_Schauer.Data;
 
 using Model;
 
-internal class TokenRepository : ITokenRepository
+internal sealed class TokenRepository : ITokenRepository
 {
     public void CreateToken(Token token)
     {

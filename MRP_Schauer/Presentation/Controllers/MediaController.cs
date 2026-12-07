@@ -7,10 +7,9 @@ using MRP_Schauer.Model.DTOs;
 
 namespace MRP_Schauer.Presentation.Controllers;
 
-internal class MediaController : Controller
+internal sealed class MediaController : Controller
 {
     private MediaLogic _mediaLogic = new MediaLogic();
-    private UserLogic _userLogic = new UserLogic();
 
     public MediaController() : base("Media")
     {
@@ -38,48 +37,22 @@ internal class MediaController : Controller
     //   PUT /media/game/{id}        -> update: id=update this media, body:GameDTO
 
     
-    public override ApiResponseDTO HandleRequest(string method, string[] pathParts, string body, HttpListenerRequest request)
+    public override ApiResponseDTO HandleRequest(RequestContext context)
     {
-        if (method == "GET" && pathParts.Length == 0)
-        {
-            return GetAll();
-        }
-        if (method == "GET" && pathParts.Length == 1)
-        {
-            return GetById(pathParts[0]);
-        }
-        if (method == "GET" && pathParts.Length == 2 && pathParts[0] == "name")
-        {
-            return GetByName(Uri.UnescapeDataString(pathParts[1]));
-        }
+        string method = context.Method;
+        string[] path = context.PathParts;
 
-        if (method == "GET" && pathParts.Length == 2 && pathParts[0] == "user")
-        {
-            return GetUserMedia(pathParts[1]);
-        }
-        
-        string? authHeader = request.Headers["Authorization"];
-        Guid? userId = _userLogic.Authenticate(authHeader);
-        if (userId == null)
-        {
-            return new ApiResponseDTO(401, false, "Not logged in or token expired", "");
-        }
-        
-        
-        if (method == "POST" && pathParts.Length == 1)
-        {
-            return Create(pathParts[0], body, userId.Value);
-        }
-        if (method == "DELETE" && pathParts.Length == 1)
-        {
-            return DeleteById(pathParts[0], userId.Value);
-        }
+        if (method == "GET" && path.Length == 0) return GetAll();
+        if (method == "GET" && path.Length == 1) return GetById(path[0]);
+        if (method == "GET" && path.Length == 2 && path[0] == "name") return GetByName(Uri.UnescapeDataString(path[1]));
+        if (method == "GET" && path.Length == 2 && path[0] == "user") return GetUserMedia(path[1]);
 
-        if (method == "PUT" && pathParts.Length == 2)
-        {
-            return Update(pathParts[0], pathParts[1], body, userId.Value);
-        }
- 
+        if (context.UserId is not Guid userId) return Unauthorized();
+
+        if (method == "POST" && path.Length == 1) return Create(path[0], context.Body, userId);
+        if (method == "PUT" && path.Length == 2) return Update(path[0], path[1], context.Body, userId);
+        if (method == "DELETE" && path.Length == 1) return DeleteById(path[0], userId);
+
         return NotFound();
     }
 
@@ -87,85 +60,43 @@ internal class MediaController : Controller
     {
         if (!Guid.TryParse(idText, out Guid mediaId))
         {
-            return new ApiResponseDTO(400, false,"Invalid media id", "");
+            return Error(400, "Invalid media id");
         }
- 
-        MediaDTO media = _mediaLogic.GetMediaById(mediaId);
-        if (!media.Success)
-        {
-            return new ApiResponseDTO(404, false,"Media not found", "");
-        }
-        return new ApiResponseDTO(200, true,"OK", media);
+
+        return ToResponse(_mediaLogic.GetMediaById(mediaId));
+        
     }
 
     private ApiResponseDTO GetByName(string name)
     {
-        MediaDTO media = _mediaLogic.GetMediaByTitle(name);
-        if (!media.Success)
-        {
-            return new ApiResponseDTO(404, false,"Media not found","");
-        }
-        return new ApiResponseDTO(200, true,"OK", media);
+        return ToResponse(_mediaLogic.GetMediaByTitle(name));
     }
 
     private ApiResponseDTO GetAll()
-    {
-        List<MediaDTO> media = _mediaLogic.GetAllMedia();
-        return new ApiResponseDTO(200,true, "OK", media);
+    {        
+        return Ok(_mediaLogic.GetAllMedia());
     }
-    private ApiResponseDTO GetUserMedia(string userId)
+    
+    private ApiResponseDTO GetUserMedia(string userIdText)
     {
-        if (!Guid.TryParse(userId, out Guid id))
+        if (!Guid.TryParse(userIdText, out Guid userId))
         {
-            return new ApiResponseDTO(400, false,"Invalid User id", "");
-        }
-        List<MediaDTO> media = _mediaLogic.GetUserMediaById(id);
-        return new ApiResponseDTO(200,true, "OK", media);
-    }
-
-    private ApiResponseDTO Create(string type, string body, Guid referencedUserId)
-    {
-        JsonSerializerOptions options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        options.Converters.Add(new JsonStringEnumConverter());
-        MediaDTO? media;
- 
-        try
-        {
-            if (type == "movie")
-            {
-                media = JsonSerializer.Deserialize<MovieDTO>(body, options);
-            }
-            else if (type == "tvshow")
-            {
-                media = JsonSerializer.Deserialize<TvShowDTO>(body, options);
-            }
-            else if (type == "game")
-            {
-                media = JsonSerializer.Deserialize<GameDTO>(body, options);
-            }
-            else
-            {
-                return NotFound();
-            }
-        }
-        catch (JsonException)
-        {
-            return new ApiResponseDTO(400, false,"Invalid JSON","");
-        }
- 
-        if (media == null)
-        {
-            return new ApiResponseDTO(400, false,"Body is empty","");
+            return Error(400, "Invalid user id");
         }
 
-        media.UserId = referencedUserId;
- 
-        MediaDTO created = _mediaLogic.CreateMedia(media);
-        if (!created.Success)
+        return Ok(_mediaLogic.GetUserMediaById(userId));
+    }
+
+    private ApiResponseDTO Create(string mediaType, string body, Guid userId)
+    {
+        if (!MediaDtoReader.TryRead(mediaType, body, out MediaDTO? media, out ApiResponseDTO? error))
         {
-            return new ApiResponseDTO(400,false, "Invalid media data","");
+            return error;
         }
-        return new ApiResponseDTO(201, true,"Created", created);
+
+        media.UserId = userId;
+        return ToResponse(_mediaLogic.CreateMedia(media), 201, "Created");
+        
     }
 
     
@@ -173,66 +104,44 @@ internal class MediaController : Controller
     {
         if (!Guid.TryParse(id, out Guid mediaId))
         {
-            return new ApiResponseDTO(400, false,"Invalid media id","");
+            return Error(400,"Invalid media id");
         }
         
  
         bool deleted = _mediaLogic.DeleteMedia(mediaId, referencedUserId);
         if (!deleted)
         {
-            return new ApiResponseDTO(404, false,"Media not found or not allowed","");
+            return Error(404,"Media not found or not allowed");
         }
  
         return new ApiResponseDTO(200, true,"Deleted","");
     }
 
-    private ApiResponseDTO Update(string type, string mediaId, string body, Guid referencedUserId)
+    private ApiResponseDTO Update(string mediaType, string idText, string body, Guid userId)
     {
-        JsonSerializerOptions options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        options.Converters.Add(new JsonStringEnumConverter());
-        MediaDTO? updatedMedia;
- 
-        try
+        if (!Guid.TryParse(idText, out Guid mediaId))
         {
-            if (type == "movie")
-            {
-                updatedMedia = JsonSerializer.Deserialize<MovieDTO>(body, options);
-            }
-            else if (type == "tvshow")
-            {
-                updatedMedia = JsonSerializer.Deserialize<TvShowDTO>(body, options);
-            }
-            else if (type == "game")
-            {
-                updatedMedia = JsonSerializer.Deserialize<GameDTO>(body, options);
-            }
-            else
-            {
-                return NotFound();
-            }
-        }
-        catch (JsonException)
-        {
-            return new ApiResponseDTO(400, false,"Invalid JSON","");
-        }
- 
-        if (updatedMedia == null)
-        {
-            return new ApiResponseDTO(400, false,"Body is empty","");
+            return Error(400, "Invalid media id");
         }
 
-        if (!Guid.TryParse(mediaId, out Guid mId))
+        if (!MediaDtoReader.TryRead(mediaType, body, out MediaDTO? media, out ApiResponseDTO? error))
         {
-            return new ApiResponseDTO(400, false,"Invalid media id", "");
+            return error;
         }
-        updatedMedia.MediaId = mId;    
-        MediaDTO updated = _mediaLogic.UpdateMedia(updatedMedia, mId, referencedUserId);
-        if (!updated.Success)
-        {
-            return new ApiResponseDTO(400,false, "Invalid media data","");
-        }
-        return new ApiResponseDTO(201, true,"Updated", updated);
 
+        media.MediaId = mediaId;
+        return ToResponse(_mediaLogic.UpdateMedia(media, mediaId, userId), 200, "Updated");
+    }
+    
+    private static ApiResponseDTO ToResponse(MediaDTO result, int successStatus = 200, string successMessage = "OK")
+    {
+        if (result.Success)
+        {
+            return new ApiResponseDTO(successStatus, true, successMessage, result);
+        }
+
+        int status = result.status == 0 ? 400 : result.status;
+        return Error(status, result.message ?? "Request failed");
     }
     
 }

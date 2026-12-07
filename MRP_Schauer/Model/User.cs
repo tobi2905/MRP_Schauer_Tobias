@@ -1,6 +1,6 @@
 namespace MRP_Schauer.Model;
 
-internal class User
+internal sealed class User
 {
     public Guid UserId{ get; set; }
     public string Username { get; set; }

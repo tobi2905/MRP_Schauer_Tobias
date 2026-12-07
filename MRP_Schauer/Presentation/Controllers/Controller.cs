@@ -12,13 +12,33 @@ internal abstract class Controller
         EndpointName = endpointName;
     }
     
-    
-    public abstract ApiResponseDTO HandleRequest(string method, string[] pathParts, string body, HttpListenerRequest request);
-    
-    protected ApiResponseDTO NotFound()
+    protected static ApiResponseDTO Ok(object? content, string message = "OK")
     {
-        return new ApiResponseDTO(404, false, "Endpoint not found", "");
+        return new ApiResponseDTO(200, true, message, content ?? "");
     }
+
+    protected static ApiResponseDTO Created(object content, string message = "Created")
+    {
+        return new ApiResponseDTO(201, true, message, content);
+    }
+
+    protected static ApiResponseDTO Error(int status, string message)
+    {
+        return new ApiResponseDTO(status, false, message, "");
+    }
+
+    protected static ApiResponseDTO NotFound()
+    {
+        return Error(404, "Endpoint not found");
+    }
+
+    protected static ApiResponseDTO Unauthorized()
+    {
+        return Error(401, "Not logged in or token expired");
+    }
+    
+    
+    public abstract ApiResponseDTO HandleRequest(RequestContext context);
 
     public abstract void run_endpoint();
 }

@@ -2,7 +2,7 @@ using MRP_Schauer.Model.Enums;
 
 namespace MRP_Schauer.Model;
 
-internal class TvShow : Media
+internal sealed class TvShow : Media
 {
     public int EpisodeCount { get; set; }
 

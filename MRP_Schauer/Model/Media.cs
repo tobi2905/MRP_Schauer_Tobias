@@ -2,7 +2,7 @@ using MRP_Schauer.Model.Enums;
 
 namespace MRP_Schauer.Model;
 
-internal class Media
+internal abstract class Media
 {
     public Guid MediaId { get; set; }
     public string Title { get; set; } = "";
@@ -13,7 +13,7 @@ internal class Media
     public Genre Genre { get; set; }
 
 
-    public Media(string title, string description, int releaseYear, Guid userId, Genre genre)
+    protected Media(string title, string description, int releaseYear, Guid userId, Genre genre)
     {
         this.MediaId = Guid.NewGuid();
         this.Title = title;
@@ -24,7 +24,7 @@ internal class Media
         this.Genre = genre;
     }
 
-    public Media()
+    protected Media()
     {
         
     }

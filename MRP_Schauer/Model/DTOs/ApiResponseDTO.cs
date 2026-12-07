@@ -1,6 +1,6 @@
 namespace MRP_Schauer.Model.DTOs;
 
-public class ApiResponseDTO
+public sealed class ApiResponseDTO
 {
     public int Status{get;set;}
     public bool IsSuccess{get;set;}

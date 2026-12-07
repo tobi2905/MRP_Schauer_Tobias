@@ -1,6 +1,6 @@
 namespace MRP_Schauer.Model.DTOs;
 
-internal class UserDTOOutbound
+internal sealed class UserDTOOutbound
 {
     public Guid UserId { get; set; }
     public string Username { get; set; } 

@@ -4,7 +4,7 @@ namespace MRP_Schauer.Data;
 
 using Model;
 
-internal class UserRepository : IUserRepository
+internal sealed class UserRepository : IUserRepository
 {
     public User? FetchUserById(Guid userId)
     {

@@ -6,7 +6,7 @@ using Npgsql.NameTranslation;
 
 namespace MRP_Schauer.Data;
 
-internal class MrpDbContext : DbContext
+internal sealed class MrpDbContext : DbContext
 {
     private static DbContextOptions<MrpDbContext> Options = BuildOptions();
 

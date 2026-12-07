@@ -1,6 +1,6 @@
 namespace MRP_Schauer.Model;
 
-internal class Rating
+internal sealed class Rating
 {
     public Guid MediaId;
 

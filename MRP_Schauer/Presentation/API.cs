@@ -1,15 +1,18 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using MRP_Schauer.BusinessLogic;
 using MRP_Schauer.Model.DTOs;
 
 namespace MRP_Schauer.Presentation;
 
 using MRP_Schauer.Presentation.Controllers;
 
-internal class API
+internal sealed class API
 {
     private List<Controller> _controllers = new List<Controller>();
+    private AuthService _authService = new AuthService();
+
     private HttpListener _listener = new HttpListener();
     private string Url;
     
@@ -95,8 +98,18 @@ internal class API
         }
  
         // pass to controller
-        string[] remainingParts = parts.Skip(1).ToArray();
-        return controller.HandleRequest(request.HttpMethod, remainingParts, body, request);
+        string? token = BearerToken.FromRequest(request);
+        Guid? userId = _authService.Authenticate(token);
+
+        // pass to controller
+        RequestContext context = new RequestContext(
+            request.HttpMethod,
+            parts.Skip(1).ToArray(),
+            body,
+            userId,
+            token);
+
+        return controller.HandleRequest(context);
     }
  
     private void SendResponse(HttpListenerResponse response, ApiResponseDTO apiResponse)

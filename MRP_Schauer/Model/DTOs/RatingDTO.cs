@@ -1,6 +1,6 @@
 namespace MRP_Schauer.Model.DTOs;
 
-public class RatingDTO
+public sealed class RatingDTO
 {
     
 }

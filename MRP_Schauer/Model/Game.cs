@@ -2,7 +2,7 @@ using MRP_Schauer.Model.Enums;
 
 namespace MRP_Schauer.Model;
 
-internal class Game : Media
+internal sealed class Game : Media
 {
     public Platform Platform { get; set; }
 

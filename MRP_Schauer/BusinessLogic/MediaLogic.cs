@@ -4,9 +4,20 @@ using Model.DTOs;
 using Data;
 using Model;
 
-internal class MediaLogic
+internal sealed class MediaLogic
 {
-    private MediaRepository _dbAccess = new MediaRepository();
+    private readonly IMediaRepository _dbAccess;
+
+
+    public MediaLogic() : this(new MediaRepository())
+    {
+    }
+
+
+    public MediaLogic(IMediaRepository repository)
+    {
+        _dbAccess = repository;
+    }
 
     public MediaDTO GetMediaById(Guid mediaId)
     {
@@ -137,17 +148,13 @@ internal class MediaLogic
         {
             return false;
         }
-        if (media is MovieDTO movie && ((MediaDTO)movie).Runtime <= 0)
+        return media switch
         {
-            return false;
-        }
-        if (media is TvShowDTO tvShow && tvShow.EpisodeCount < 0)
-        {
-            return false;
-        }
- 
-       
-        return media is MovieDTO || media is TvShowDTO || media is GameDTO;
+            MovieDTO movie   => movie.Runtime > 0,
+            TvShowDTO tvShow => tvShow.EpisodeCount >= 0,
+            GameDTO          => true,
+            _                => false   // normal mediaDto (invalid)
+        };
     }
  
     private MediaDTO Failed(string message, int code)
@@ -159,23 +166,19 @@ internal class MediaLogic
     
     private MediaDTO ConvertToDto(Media media)
     {
-        if (media is Movie movie)
+        return media switch
         {
-            return new MovieDTO(movie.Title, movie.Description, movie.ReleaseYear,
-                movie.MediaId, movie.Genre, movie.UserId, movie.Runtime);
-        }
-        if (media is TvShow tvShow)
-        {
-            return new TvShowDTO(tvShow.Title, tvShow.Description, tvShow.ReleaseYear,
-                tvShow.MediaId, tvShow.Genre, tvShow.UserId, tvShow.EpisodeCount);
-        }
-        if (media is Game game)
-        {
-            return new GameDTO(game.Title, game.Description, game.ReleaseYear,
-                game.MediaId, game.Genre, game.UserId, game.Platform);
-        }
+            Movie movie => new MovieDTO(movie.Title, movie.Description, movie.ReleaseYear,
+                movie.MediaId, movie.Genre, movie.UserId, movie.Runtime),
 
-        throw new InvalidOperationException("Unknown media type");
+            TvShow tvShow => new TvShowDTO(tvShow.Title, tvShow.Description, tvShow.ReleaseYear,
+                tvShow.MediaId, tvShow.Genre, tvShow.UserId, tvShow.EpisodeCount),
+
+            Game game => new GameDTO(game.Title, game.Description, game.ReleaseYear,
+                game.MediaId, game.Genre, game.UserId, game.Platform),
+
+            _ => throw new InvalidOperationException($"Unknown media type {media.GetType().Name}")
+        };
     }
     
 

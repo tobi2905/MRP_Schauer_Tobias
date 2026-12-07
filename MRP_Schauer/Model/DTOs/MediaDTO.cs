@@ -12,13 +12,9 @@ internal class MediaDTO
     public Genre Genre { get; set; }
     public Guid MediaId { get; set; }
     public Guid UserId { get; set; }
-    
-    public MediaType MediaType { get; set; }
-    
-    public int Runtime { get; set; }
-    public Platform Platform { get; set; }
-    public int EpisodeCount { get; set; }
-    
+
+    public virtual MediaType? MediaType => null;
+
     public bool Success;
     public string message;
     public int status;

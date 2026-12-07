@@ -3,7 +3,7 @@ using MRP_Schauer.Model.DTOs;
 
 namespace MRP_Schauer.Presentation.Controllers;
 
-internal class RatingController : Controller
+internal sealed class RatingController : Controller
 {
     public RatingController() : base("Rating")
     {
@@ -16,7 +16,7 @@ internal class RatingController : Controller
     }
     
     
-    public override ApiResponseDTO HandleRequest(string method, string[] pathParts, string body, HttpListenerRequest request)
+    public override ApiResponseDTO HandleRequest(RequestContext context)
     {
         
  

@@ -4,7 +4,7 @@ using MRP_Schauer.Model.DTOs;
 
 namespace MRP_Schauer.Data;
 
-internal class MediaRepository : IMediaRepository
+internal sealed class MediaRepository : IMediaRepository
 {
     public Media? FetchMediaById(Guid mediaId)
     {
@@ -38,24 +38,14 @@ internal class MediaRepository : IMediaRepository
 
     public Guid CreateMedia(MediaDTO dto)
     {
-        Media media;
 
-        if (dto is MovieDTO movieDto)
+        Media media = dto switch
         {
-            media = new Movie { Runtime = ((MediaDTO)movieDto).Runtime };
-        }
-        else if (dto is TvShowDTO tvShowDto)
-        {
-            media = new TvShow { EpisodeCount = tvShowDto.EpisodeCount };
-        }
-        else if (dto is GameDTO gameDto)
-        {
-            media = new Game { Platform = gameDto.Platform };
-        }
-        else
-        {
-            throw new ArgumentException("Unknown media type");
-        }
+            MovieDTO movieDto   => new Movie { Runtime = movieDto.Runtime },
+            TvShowDTO tvShowDto => new TvShow { EpisodeCount = tvShowDto.EpisodeCount },
+            GameDTO gameDto     => new Game { Platform = gameDto.Platform },
+            _                   => throw new ArgumentException("Unknown media type")
+        };
 
         media.Title = dto.Title;
         media.Description = dto.Description;
@@ -80,21 +70,19 @@ internal class MediaRepository : IMediaRepository
             return Guid.Empty; // media does not exist
         }
 
-        if (media is Movie movie && dto is MovieDTO movieDto)
+        switch (media, dto)
         {
-            movie.Runtime = ((MediaDTO)movieDto).Runtime;
-        }
-        else if (media is TvShow tvShow && dto is TvShowDTO tvShowDto)
-        {
-            tvShow.EpisodeCount = tvShowDto.EpisodeCount;
-        }
-        else if (media is Game game && dto is GameDTO gameDto)
-        {
-            game.Platform = gameDto.Platform;
-        }
-        else
-        {
-            return Guid.Empty;
+            case (Movie movie, MovieDTO movieDto):
+                movie.Runtime = movieDto.Runtime;
+                break;
+            case (TvShow tvShow, TvShowDTO tvShowDto):
+                tvShow.EpisodeCount = tvShowDto.EpisodeCount;
+                break;
+            case (Game game, GameDTO gameDto):
+                game.Platform = gameDto.Platform;
+                break;
+            default:
+                return Guid.Empty;
         }
 
         media.Title = dto.Title;
