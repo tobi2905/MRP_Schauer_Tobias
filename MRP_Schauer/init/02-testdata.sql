@@ -7,8 +7,9 @@
 -- Users
 INSERT INTO users (user_id, username, password_hash) VALUES
                                                          ('11111111-1111-1111-1111-111111111111', 'alice',   '600000.yRb4zl3+D3lhKLjJqBTMgA==.H2uLauZpCcIH4ZKkPBkOnRcUTFmSH49mxpN0c2Z9KzE='),
-                                                         ('22222222-2222-2222-2222-222222222222', 'bob',     '600000.HveH0cTCVt5hsazgkk7C7g==.SpknCcMMquWDcr9hZ5U/ybyl+99Sbo7ES7/4tAsygfk='),
-                                                         ('33333333-3333-3333-3333-333333333333', 'charlie', '600000.PgclueLn5mjWRBa9cBZB8Q==.SyxIw1nonW6frmmxHN8jJAEt8nQVbhgsuZsDUjETgtk=');
+                                                         ('22222222-2222-2222-2222-222222222222', 'bob',     '600000.HveH0cTCVt5hsazgkk7C7g==.SpknCcMMquWDcr9hZ5U/ybyl+99Sbo7ES7/4tAsygfk='),   
+                                                         ('33333333-3333-3333-3333-333333333333', 'charlie', '600000.PgclueLn5mjWRBa9cBZB8Q==.SyxIw1nonW6frmmxHN8jJAEt8nQVbhgsuZsDUjETgtk='),
+                                                         ('44444444-4444-4444-4444-444444444444', 'tester',  '600000.pdvXEQrUfalIG85+Qc8QEA==.DsuIrqKmuP3FLTSYv18P8Clrg62y5jNFfzxI8vLVx3I=');
 
 -- Media (parent rows)
 INSERT INTO media (media_id, title, description, release_year, genres, age_restriction, user_id) VALUES
@@ -66,3 +67,13 @@ INSERT INTO favorites (user_id, media_id) VALUES
                                               ('22222222-2222-2222-2222-222222222222', 'bbbbbbbb-0000-0000-0000-000000000001'),
                                               ('33333333-3333-3333-3333-333333333333', 'aaaaaaaa-0000-0000-0000-000000000001'),
                                               ('33333333-3333-3333-3333-333333333333', 'bbbbbbbb-0000-0000-0000-000000000002');
+
+-- ---------------------------------------------------------------------
+-- Tokens that never expire (only for testing with the Postman collection)
+-- Header: Authorization: Bearer mrp-tester-token
+-- ---------------------------------------------------------------------
+INSERT INTO tokens (token, user_id, expires_at) VALUES
+                                                    ('mrp-tester-token',  '44444444-4444-4444-4444-444444444444', '2099-12-31 23:59:59'),
+                                                    ('mrp-alice-token',   '11111111-1111-1111-1111-111111111111', '2099-12-31 23:59:59'),
+                                                    ('mrp-bob-token',     '22222222-2222-2222-2222-222222222222', '2099-12-31 23:59:59'),
+                                                    ('mrp-charlie-token', '33333333-3333-3333-3333-333333333333', '2099-12-31 23:59:59');

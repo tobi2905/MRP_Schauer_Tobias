@@ -46,7 +46,7 @@ internal sealed class ProfileLogic
         return profile;
     }
 
-    // most active users = most ratings, on a tie sorted by username
+    // most active users = most ratings, on tie sorted by username
     public List<LeaderboardEntryDTO> GetLeaderboard()
     {
         IReadOnlyList<User> users = _userAccess.GetAllUsers();
