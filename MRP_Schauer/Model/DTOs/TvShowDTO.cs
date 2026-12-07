@@ -8,8 +8,8 @@ internal sealed class TvShowDTO : MediaDTO
 
     public override MediaType? MediaType => Enums.MediaType.TVSHOW;
 
-    public TvShowDTO(string title, string description, int releaseYear, Guid mediaId, Genre genre, Guid userId, int episodeCount)
-        : base(title, description, releaseYear, mediaId, genre, userId)
+    public TvShowDTO(string title, string description, int releaseYear, Guid mediaId, List<Genre> genres, int ageRestriction, Guid userId, int episodeCount)
+        : base(title, description, releaseYear, mediaId, genres, ageRestriction, userId)
     {
         EpisodeCount = episodeCount;
     }

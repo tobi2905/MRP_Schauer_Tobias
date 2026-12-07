@@ -8,8 +8,8 @@ internal sealed class MovieDTO : MediaDTO
 
     public override MediaType? MediaType => Enums.MediaType.MOVIE;
 
-    public MovieDTO(string title, string description, int releaseYear, Guid mediaId, Genre genre, Guid userId, int runtime)
-        : base(title, description, releaseYear, mediaId, genre, userId)
+    public MovieDTO(string title, string description, int releaseYear, Guid mediaId, List<Genre> genres, int ageRestriction, Guid userId, int runtime)
+        : base(title, description, releaseYear, mediaId, genres, ageRestriction, userId)
     {
         Runtime = runtime;
     }

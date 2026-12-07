@@ -3,6 +3,7 @@ namespace MRP_Schauer.BusinessLogic;
 using Model.DTOs;
 using Data;
 using Model;
+using Model.Enums;
 
 internal sealed class MediaLogic
 {
@@ -155,6 +156,25 @@ internal sealed class MediaLogic
         {
             return false;
         }
+        if (media.Genres == null || media.Genres.Count == 0)
+        {
+            return false; // at least one genre
+        }
+        if (media.Genres.Distinct().Count() != media.Genres.Count)
+        {
+            return false; // no duplicate genres
+        }
+        foreach (Genre genre in media.Genres)
+        {
+            if (!Enum.IsDefined(genre))
+            {
+                return false; // e.g. genre sent as number 99
+            }
+        }
+        if (media.AgeRestriction < 0 || media.AgeRestriction > 18)
+        {
+            return false;
+        }
         return media switch
         {
             MovieDTO movie   => movie.Runtime > 0,
@@ -178,17 +198,16 @@ internal sealed class MediaLogic
         return media switch
         {
             Movie movie => new MovieDTO(movie.Title, movie.Description, movie.ReleaseYear,
-                movie.MediaId, movie.Genre, movie.UserId, movie.Runtime),
+                movie.MediaId, movie.Genres, movie.AgeRestriction, movie.UserId, movie.Runtime),
 
             TvShow tvShow => new TvShowDTO(tvShow.Title, tvShow.Description, tvShow.ReleaseYear,
-                tvShow.MediaId, tvShow.Genre, tvShow.UserId, tvShow.EpisodeCount),
+                tvShow.MediaId, tvShow.Genres, tvShow.AgeRestriction, tvShow.UserId, tvShow.EpisodeCount),
 
             Game game => new GameDTO(game.Title, game.Description, game.ReleaseYear,
-                game.MediaId, game.Genre, game.UserId, game.Platform),
+                game.MediaId, game.Genres, game.AgeRestriction, game.UserId, game.Platform),
 
             _ => throw new InvalidOperationException($"Unknown media type {media.GetType().Name}")
         };
     }
-    
 
 }

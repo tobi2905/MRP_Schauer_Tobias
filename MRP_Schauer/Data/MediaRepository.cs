@@ -45,7 +45,8 @@ internal sealed class MediaRepository : IMediaRepository
         media.Title = dto.Title;
         media.Description = dto.Description;
         media.ReleaseYear = dto.ReleaseYear;
-        media.Genre = dto.Genre;
+        media.Genres = dto.Genres;
+        media.AgeRestriction = dto.AgeRestriction;
         media.UserId = dto.UserId;
 
         using MrpDbContext db = new MrpDbContext();
@@ -83,7 +84,8 @@ internal sealed class MediaRepository : IMediaRepository
         media.Title = dto.Title;
         media.Description = dto.Description;
         media.ReleaseYear = dto.ReleaseYear;
-        media.Genre = dto.Genre;
+        media.Genres = dto.Genres;
+        media.AgeRestriction = dto.AgeRestriction;
 
         db.SaveChanges();     
         return media.MediaId;

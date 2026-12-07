@@ -6,8 +6,8 @@ internal sealed class TvShow : Media
 {
     public int EpisodeCount { get; set; }
 
-    public TvShow(string title, string description, int releaseYear, Guid userId, Genre genre, int episodeCount)
-        : base(title, description, releaseYear, userId, genre)
+    public TvShow(string title, string description, int releaseYear, Guid userId, List<Genre> genres, int ageRestriction, int episodeCount)
+        : base(title, description, releaseYear, userId, genres, ageRestriction)
     {
         this.EpisodeCount = episodeCount;
     }

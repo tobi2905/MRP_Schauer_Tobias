@@ -8,12 +8,12 @@ internal abstract class Media
     public string Title { get; set; } = "";
     public string? Description { get; set; }
     public int ReleaseYear { get; set; }
+    public List<Genre> Genres { get; set; } = new List<Genre>();
+    public int AgeRestriction { get; set; }
     public Guid UserId { get; set; }
     public DateTime CreatedAt { get; set; }
-    public Genre Genre { get; set; }
 
-
-    protected Media(string title, string description, int releaseYear, Guid userId, Genre genre)
+    protected Media(string title, string description, int releaseYear, Guid userId, List<Genre> genres, int ageRestriction)
     {
         this.MediaId = Guid.NewGuid();
         this.Title = title;
@@ -21,11 +21,11 @@ internal abstract class Media
         this.ReleaseYear = releaseYear;
         this.UserId = userId;
         this.CreatedAt = DateTime.UtcNow;
-        this.Genre = genre;
+        this.Genres = genres;
+        this.AgeRestriction = ageRestriction;
     }
 
     protected Media()
     {
-        
     }
 }

@@ -8,8 +8,8 @@ internal sealed class GameDTO : MediaDTO
 
     public override MediaType? MediaType => Enums.MediaType.GAME;
 
-    public GameDTO(string title, string description, int releaseYear, Guid mediaId, Genre genre, Guid userId, Platform platform)
-        : base(title, description, releaseYear, mediaId, genre, userId)
+    public GameDTO(string title, string description, int releaseYear, Guid mediaId, List<Genre> genres, int ageRestriction, Guid userId, Platform platform)
+        : base(title, description, releaseYear, mediaId, genres, ageRestriction, userId)
     {
         Platform = platform;
     }
