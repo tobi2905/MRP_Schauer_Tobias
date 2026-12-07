@@ -10,26 +10,17 @@ using MRP_Schauer.Presentation.Controllers;
 
 internal sealed class API
 {
-    private List<Controller> _controllers = new List<Controller>();
-    private AuthService _authService = new AuthService();
+    private readonly List<Controller> _controllers;
+    private readonly AuthService _authService;
+    private readonly HttpListener _listener = new HttpListener();
+    private readonly string Url;
 
-    private HttpListener _listener = new HttpListener();
-    private string Url;
-    
-    public API(string url)
+    public API(string url, AuthService authService, List<Controller> controllers)
     {
         _listener.Prefixes.Add(url);
         Url = url;
- 
-        _controllers.Add(new MediaController());
-        _controllers.Add(new UserController());
-        // _controllers.Add(new RatingController());
-        /** Test Artifacts
-        foreach (Controller e in _controllers)
-        {
-            e.run_endpoint();
-        }
-        **/
+        _authService = authService;
+        _controllers = controllers;
     }
     
     public void Start()
@@ -66,9 +57,8 @@ internal sealed class API
     {
         // "/media/123" === ["media", "123"]
         string[] parts = request.Url!.AbsolutePath
-            .Trim('/')
             .ToLower()
-            .Split('/');
+            .Split('/', StringSplitOptions.RemoveEmptyEntries);
  
         if (parts.Length == 0)
         {

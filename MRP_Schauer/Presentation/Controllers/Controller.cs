@@ -40,5 +40,5 @@ internal abstract class Controller
     
     public abstract ApiResponseDTO HandleRequest(RequestContext context);
 
-    public abstract void run_endpoint();
+  
 }

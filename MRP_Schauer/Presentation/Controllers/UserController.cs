@@ -6,16 +6,17 @@ namespace MRP_Schauer.Presentation.Controllers;
 
 internal sealed class UserController : Controller
 {
-    private UserLogic _userLogic = new UserLogic();
-    private AuthService _authService = new AuthService();
-    private JsonSerializerOptions _jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-    
-    public UserController() : base("User")
+    private readonly UserLogic _userLogic;
+    private readonly AuthService _authService;
+    private readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+    public UserController(UserLogic userLogic, AuthService authService) : base("User")
     {
-        
+        _userLogic = userLogic;
+        _authService = authService;
     }
 
-    public override void run_endpoint()
+    public void run_endpoint()
     {
     }
     
@@ -60,9 +61,9 @@ internal sealed class UserController : Controller
         }
  
         UserDTOOutbound user = _userLogic.Register(credentials);
-        if (!user.Success)
+        if (!user.Success) 
         {
-            return Error(409, "Username already taken or invalid data");
+            return Error(user.Status, user.Message);
         }
  
         return Created(user, "User created");
@@ -73,7 +74,7 @@ internal sealed class UserController : Controller
         UserDTOInbound? credentials = ReadBody(body);
         if (credentials == null)
         {
-            return Error(409, "Invalid JSON Body");
+            return Error(400, "Invalid JSON body");
         }
  
         string? token = _authService.Login(credentials);
@@ -100,7 +101,7 @@ internal sealed class UserController : Controller
         
         if (string.IsNullOrWhiteSpace(body))
         {
-            return Error(409, "Invalid JSON Body");
+            return Error(400, "Invalid JSON Body");
         }
  
         try
@@ -109,11 +110,11 @@ internal sealed class UserController : Controller
         }
         catch (JsonException)
         {
-            return Error(409, "Invalid JSON Body");
+            return Error(400, "Invalid JSON Body");
         }
         if (passwords == null)
         {
-            return Error(401, "Invalid username or password");
+            return Error(400, "Invalid JSON body");
         }
  
         bool changed = _authService.ChangePassword(userId, passwords.OldPassword, passwords.NewPassword);
@@ -132,7 +133,7 @@ internal sealed class UserController : Controller
         
         if (string.IsNullOrWhiteSpace(body))
         {
-            return Error(409, "Invalid JSON Body");
+            return Error(400, "Invalid JSON Body");
         }
  
         try
@@ -141,7 +142,7 @@ internal sealed class UserController : Controller
         }
         catch (JsonException)
         {
-            return Error(409, "Invalid JSON Body");
+            return Error(400, "Invalid JSON Body");
         }
 
         if (username == null)
@@ -152,7 +153,7 @@ internal sealed class UserController : Controller
         UserDTOOutbound user = _userLogic.ChangeUsername(userId, username.username);
         if (!user.Success)
         {
-            return Error(409, "Username already taken or invalid");
+            return Error(user.Status, user.Message);
         }
  
         return Ok(null, "User updated");

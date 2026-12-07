@@ -11,7 +11,7 @@ internal sealed class RatingController : Controller
     }
 
     
-    public override void run_endpoint()
+    public void run_endpoint()
     {
     }
     

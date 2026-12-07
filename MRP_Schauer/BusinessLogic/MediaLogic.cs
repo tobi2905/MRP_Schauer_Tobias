@@ -77,7 +77,7 @@ internal sealed class MediaLogic
     {
         if (!IsValid(media))
         {
-            return Failed("Media type not correct", 400);
+            return Failed("Invalid media data", 400);
         }
  
         Guid newId = _dbAccess.CreateMedia(media);
@@ -89,53 +89,60 @@ internal sealed class MediaLogic
     
     public MediaDTO UpdateMedia(MediaDTO media, Guid mediaId, Guid requestingUserId)
     {
-        if (!IsValid(media))
-        {
-            return Failed("Media type not correct", 400);
-        }
- 
         Media? existingMedia = _dbAccess.FetchMediaById(mediaId);
- 
+
         if (existingMedia == null)
         {
             return Failed("Media not found", 404);
         }
- 
-        // only creator
+
+        // only the creator may edit
         if (existingMedia.UserId != requestingUserId)
         {
-            return Failed("Forbidden", 403);
+            return Failed("Only the creator can edit this media", 403);
         }
- 
+
+        if (!IsValid(media))
+        {
+            return Failed("Invalid media data", 400);
+        }
+
         Guid updatedId = _dbAccess.UpdateMedia(media);
- 
-        // Dto doesnt match stored media (fe game for movie)
+
+        // dto doesnt match stored media (e.g. game for movie)
         if (updatedId == Guid.Empty)
         {
-            return Failed("Bad Request, Media type doesnt match", 400);
+            return Failed("Media type doesnt match", 400);
         }
- 
-        var dto = GetMediaById(updatedId);
+
+        MediaDTO dto = GetMediaById(updatedId);
         dto.Success = true;
         return dto;
     }
     
-    public bool DeleteMedia(Guid mediaId, Guid requestingUserId)
+    public MediaDTO DeleteMedia(Guid mediaId, Guid requestingUserId)
     {
         Media? existingMedia = _dbAccess.FetchMediaById(mediaId);
- 
+
         if (existingMedia == null)
         {
-            return false;
+            return Failed("Media not found", 404);
         }
- 
-        // only creator
+
+        // only the creator may delete
         if (existingMedia.UserId != requestingUserId)
         {
-            return false;
+            return Failed("Only the creator can delete this media", 403);
         }
- 
-        return _dbAccess.DeleteMedia(mediaId);
+
+        if (!_dbAccess.DeleteMedia(mediaId))
+        {
+            return Failed("Media not found", 404);
+        }
+
+        MediaDTO deleted = ConvertToDto(existingMedia);
+        deleted.Success = true;
+        return deleted;
     }
     
     private bool IsValid(MediaDTO media)
@@ -161,6 +168,8 @@ internal sealed class MediaLogic
     {
         MediaDTO failed = new MediaDTO();
         failed.Success = false;
+        failed.message = message;
+        failed.status = code;
         return failed;
     }
     

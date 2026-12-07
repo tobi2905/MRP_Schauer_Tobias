@@ -8,7 +8,12 @@ internal sealed class TokenService
 {
     private const int TokenLifetimeHours = 24 * 7;
 
-    private TokenRepository _tokenAccess = new TokenRepository();
+    private readonly ITokenRepository _tokenAccess;
+
+    public TokenService(ITokenRepository tokenRepository)
+    {
+        _tokenAccess = tokenRepository;
+    }
 
     public string IssueToken(Guid userId)
     {

@@ -23,12 +23,7 @@ internal sealed class MediaRepository : IMediaRepository
         using MrpDbContext db = new MrpDbContext();
         return db.Media.Where(m => m.UserId == userId).ToList();
     }
-
-    public IReadOnlyList<Media> FetchMediaByUser(Guid userId)
-    {
-        using MrpDbContext db = new MrpDbContext();
-        return db.Media.Where(m => m.UserId == userId).ToList();
-    }
+    
 
     public IReadOnlyList<Media> GetAllMedia()
     {

@@ -34,10 +34,11 @@ public class MediaLogicMockTests
         _mockedRepository.FetchMediaById(mediaId).Returns(movie);
 
         // act
-        bool result = _mediaLogic.DeleteMedia(mediaId, otherUserId);
+        MediaDTO result = _mediaLogic.DeleteMedia(mediaId, otherUserId);
 
         // assert
-        Assert.That(result, Is.False);
+        Assert.That(result.Success, Is.False);
+        Assert.That(result.status, Is.EqualTo(403));
         _mockedRepository.Received(0).DeleteMedia(Arg.Any<Guid>());
     }
     

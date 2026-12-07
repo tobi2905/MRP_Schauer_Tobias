@@ -6,19 +6,24 @@ namespace MRP_Schauer.BusinessLogic;
 
 internal sealed class UserLogic
 {
-    private UserRepository _userAccess = new UserRepository();
+    private readonly IUserRepository _userAccess;
+
+    public UserLogic(IUserRepository userRepository)
+    {
+        _userAccess = userRepository;
+    }
 
     public UserDTOOutbound Register(UserDTOInbound credentials)
     {
         if (!CredentialRules.IsValidUsername(credentials.Username) ||
             !CredentialRules.IsValidPassword(credentials.Password))
         {
-            return Failed();
+            return Failed(400, "Username must be 3-50 characters, password at least 8 characters");
         }
 
         if (_userAccess.UsernameExists(credentials.Username))
         {
-            return Failed();
+            return Failed(409, "Username already taken");
         }
 
         User user = new User();
@@ -36,7 +41,7 @@ internal sealed class UserLogic
 
         if (user == null)
         {
-            return Failed();
+            return Failed(404, "User not found");
         }
 
         return new UserDTOOutbound(user.UserId, user.Username);
@@ -59,18 +64,18 @@ internal sealed class UserLogic
     {
         if (!CredentialRules.IsValidUsername(newUsername))
         {
-            return Failed();
+            return Failed(400, "Username must be 3-50 characters");
         }
 
         User? user = _userAccess.FetchUserById(requestingUserId);
         if (user == null)
         {
-            return Failed();
+            return Failed(404, "User not found");
         }
 
         if (_userAccess.UsernameExists(newUsername))
         {
-            return Failed();
+            return Failed(409, "Username already taken");
         }
 
         user.Username = newUsername;
@@ -89,10 +94,12 @@ internal sealed class UserLogic
         return _userAccess.DeleteUser(userId);
     }
 
-    private UserDTOOutbound Failed()
+    private UserDTOOutbound Failed(int status, string message)
     {
         UserDTOOutbound failed = new UserDTOOutbound();
         failed.Success = false;
+        failed.Status = status;
+        failed.Message = message;
         return failed;
     }
 }

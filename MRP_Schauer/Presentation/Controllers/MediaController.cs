@@ -9,13 +9,14 @@ namespace MRP_Schauer.Presentation.Controllers;
 
 internal sealed class MediaController : Controller
 {
-    private MediaLogic _mediaLogic = new MediaLogic();
+    private readonly MediaLogic _mediaLogic;
 
-    public MediaController() : base("Media")
+    public MediaController(MediaLogic mediaLogic) : base("Media")
     {
+        _mediaLogic = mediaLogic;
     }
 
-    public override void run_endpoint()
+    public void run_endpoint()
     {
    
         var one = GetAll();
@@ -100,21 +101,14 @@ internal sealed class MediaController : Controller
     }
 
     
-    private ApiResponseDTO DeleteById(string id, Guid referencedUserId)
+    private ApiResponseDTO DeleteById(string id, Guid userId)
     {
         if (!Guid.TryParse(id, out Guid mediaId))
         {
-            return Error(400,"Invalid media id");
+            return Error(400, "Invalid media id");
         }
-        
- 
-        bool deleted = _mediaLogic.DeleteMedia(mediaId, referencedUserId);
-        if (!deleted)
-        {
-            return Error(404,"Media not found or not allowed");
-        }
- 
-        return new ApiResponseDTO(200, true,"Deleted","");
+
+        return ToResponse(_mediaLogic.DeleteMedia(mediaId, userId), 200, "Deleted");
     }
 
     private ApiResponseDTO Update(string mediaType, string idText, string body, Guid userId)

@@ -6,8 +6,14 @@ namespace MRP_Schauer.BusinessLogic;
 
 internal sealed class AuthService
 {
-    private UserRepository _userAccess = new UserRepository();
-    private TokenService _tokenService = new TokenService();
+    private readonly IUserRepository _userAccess;
+    private readonly TokenService _tokenService;
+
+    public AuthService(IUserRepository userRepository, TokenService tokenService)
+    {
+        _userAccess = userRepository;
+        _tokenService = tokenService;
+    }
 
     public string? Login(UserDTOInbound credentials)
     {
@@ -43,6 +49,11 @@ internal sealed class AuthService
 
     public bool ChangePassword(Guid userId, string oldPassword, string newPassword)
     {
+        if (string.IsNullOrEmpty(oldPassword) || string.IsNullOrEmpty(newPassword))
+        {
+            return false;
+        }
+        
         User? user = _userAccess.FetchUserById(userId);
 
         if (user == null || !PasswordHasher.Verify(oldPassword, user.PasswordHash))
