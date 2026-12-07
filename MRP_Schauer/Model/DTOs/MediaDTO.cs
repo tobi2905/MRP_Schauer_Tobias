@@ -11,6 +11,8 @@ internal class MediaDTO
     public int ReleaseYear { get; set; }
     public List<Genre> Genres { get; set; } = new List<Genre>();
     public int AgeRestriction { get; set; }
+    public double? AverageRating { get; set; }
+    public int RatingCount { get; set; }
     public Guid MediaId { get; set; }
     public Guid UserId { get; set; }
 

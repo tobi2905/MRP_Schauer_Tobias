@@ -8,10 +8,12 @@ using Model.Enums;
 internal sealed class MediaLogic
 {
     private readonly IMediaRepository _dbAccess;
+    private readonly IRatingRepository _ratingAccess;
 
-
-    public MediaLogic() : this(new MediaRepository())
+    public MediaLogic(IMediaRepository mediaRepository, IRatingRepository ratingRepository)
     {
+        _dbAccess = mediaRepository;
+        _ratingAccess = ratingRepository;
     }
 
 
@@ -29,7 +31,8 @@ internal sealed class MediaLogic
             return Failed("Media not found", 404);
         }
         
-        var dto = ConvertToDto(fetchedMedia);
+        MediaDTO dto = ConvertToDto(fetchedMedia);
+        AddRatingInfo(dto, _ratingAccess.FetchRatingsByMedia(mediaId));
         dto.Success = true;
         return dto;
     }
@@ -50,28 +53,12 @@ internal sealed class MediaLogic
 
     public List<MediaDTO> GetAllMedia()
     {
-        IReadOnlyList<Media> fetchedList = _dbAccess.GetAllMedia();
-        List<MediaDTO> convertedList = new List<MediaDTO>();
-
-        foreach (Media media in fetchedList)
-        {
-            convertedList.Add(ConvertToDto(media));
-        }
-
-        return convertedList;
+        return ConvertList(_dbAccess.GetAllMedia());
     }
-    
-    public List<MediaDTO>  GetUserMediaById(Guid userId)
+
+    public List<MediaDTO> GetUserMediaById(Guid userId)
     {
-        IReadOnlyList<Media> fetchedList = _dbAccess.FetchUserMediaById(userId);
-        List<MediaDTO> convertedList = new List<MediaDTO>();
-
-        foreach (Media media in fetchedList)
-        {
-            convertedList.Add(ConvertToDto(media));
-        }
-
-        return convertedList;
+        return ConvertList(_dbAccess.FetchUserMediaById(userId) ?? new List<Media>());
     }
     
     public MediaDTO CreateMedia(MediaDTO media)
@@ -208,6 +195,28 @@ internal sealed class MediaLogic
 
             _ => throw new InvalidOperationException($"Unknown media type {media.GetType().Name}")
         };
+    }
+    
+    private List<MediaDTO> ConvertList(IReadOnlyList<Media> mediaList)
+    {
+        IReadOnlyList<Rating> allRatings = _ratingAccess.GetAllRatings();
+        List<MediaDTO> convertedList = new List<MediaDTO>();
+
+        foreach (Media media in mediaList)
+        {
+            MediaDTO dto = ConvertToDto(media);
+            AddRatingInfo(dto, allRatings.Where(r => r.MediaId == media.MediaId));
+            convertedList.Add(dto);
+        }
+
+        return convertedList;
+    }
+
+    private static void AddRatingInfo(MediaDTO dto, IEnumerable<Rating> ratingsOfMedia)
+    {
+        List<int> scores = ratingsOfMedia.Select(r => r.Score).ToList();
+        dto.AverageRating = RatingCalculator.Average(scores);
+        dto.RatingCount = scores.Count;
     }
 
 }

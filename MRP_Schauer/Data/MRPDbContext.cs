@@ -18,6 +18,7 @@ internal sealed class MrpDbContext : DbContext
     public DbSet<Media> Media => Set<Media>();
     public DbSet<Rating> Ratings => Set<Rating>();
     public DbSet<Token> Tokens => Set<Token>();
+    public DbSet<RatingLike> RatingLikes => Set<RatingLike>();
 
     private static DbContextOptions<MrpDbContext> BuildOptions()
     {
@@ -75,6 +76,15 @@ internal sealed class MrpDbContext : DbContext
             entity.Property(r => r.CreatedAt)
                   .HasColumnType("timestamp")
                   .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+        
+        modelBuilder.Entity<RatingLike>(entity =>
+        {
+            entity.ToTable("rating_likes");
+            entity.HasKey(l => new { l.RatingId, l.UserId }); 
+            entity.Property(l => l.CreatedAt)
+                .HasColumnType("timestamp")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
         
         modelBuilder.Entity<Token>(entity =>

@@ -2,24 +2,11 @@ namespace MRP_Schauer.Model;
 
 internal sealed class Rating
 {
-    public Guid MediaId;
-
-    public Guid UserId;
-    public Guid RatingId;
-    public int Score;
-    public string Comment;
-    public DateTime CreatedAt;
-
-    public Rating(Guid mediaId, int score, Guid userId, string comment)
-    {
-        this.MediaId = mediaId;
-        this.Score = score;
-        this.UserId = userId;
-        this.RatingId = Guid.NewGuid();
-        this.Comment = comment;
-        this.CreatedAt = DateTime.UtcNow;
-    }
-    
-    public Rating()
-    {}
+    public Guid RatingId { get; set; }
+    public Guid MediaId { get; set; }
+    public Guid UserId { get; set; }
+    public int Score { get; set; }
+    public string? Comment { get; set; }
+    public bool IsConfirmed { get; set; }
+    public DateTime CreatedAt { get; set; }
 }

@@ -13,18 +13,21 @@ namespace MRP_Schauer
             IUserRepository userRepository = new UserRepository();
             IMediaRepository mediaRepository = new MediaRepository();
             ITokenRepository tokenRepository = new TokenRepository();
+            IRatingRepository ratingRepository = new RatingRepository();
 
             // business layer
             TokenService tokenService = new TokenService(tokenRepository);
             AuthService authService = new AuthService(userRepository, tokenService);
             UserLogic userLogic = new UserLogic(userRepository);
-            MediaLogic mediaLogic = new MediaLogic(mediaRepository);
+            MediaLogic mediaLogic = new MediaLogic(mediaRepository, ratingRepository);
+            RatingLogic ratingLogic = new RatingLogic(ratingRepository, mediaRepository);
 
             // presentation layer
             List<Controller> controllers = new List<Controller>
             {
                 new MediaController(mediaLogic),
-                new UserController(userLogic, authService)
+                new UserController(userLogic, authService),
+                new RatingController(ratingLogic)
             };
 
             API api = new API("http://localhost:8080/", authService, controllers);

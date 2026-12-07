@@ -11,14 +11,18 @@ namespace MRP_Schauer.Tests;
 public class MediaLogicMockTests
 {
     private IMediaRepository _mockedRepository = null!; 
-    private MediaLogic _mediaLogic = null!;            
+    private MediaLogic _mediaLogic = null!;           
+    private IRatingRepository _ratingRepository = null!;
 
     [SetUp]
     public void SetUp()
     {
         //replace real repository with mock repository
         _mockedRepository = Substitute.For<IMediaRepository>();
-        _mediaLogic = new MediaLogic(_mockedRepository);
+        _ratingRepository = Substitute.For<IRatingRepository>();
+        _ratingRepository.FetchRatingsByMedia(Arg.Any<Guid>()).Returns(new List<Rating>());
+        _ratingRepository.GetAllRatings().Returns(new List<Rating>());
+        _mediaLogic = new MediaLogic(_mockedRepository, _ratingRepository);
     }
 
     // User who is not creator must not be able to delete property

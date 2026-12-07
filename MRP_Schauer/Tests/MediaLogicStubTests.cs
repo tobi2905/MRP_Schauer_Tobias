@@ -12,6 +12,7 @@ public class MediaLogicStubTests
 {
     private IMediaRepository _stubbedRepository = null!; // stub replaces the real MediaRepository
     private MediaLogic _mediaLogic = null!;              // no stub, this is what we test
+    private IRatingRepository _ratingRepository = null!;
 
     private readonly Guid _movieId = Guid.NewGuid();
     private readonly Guid _gameId = Guid.NewGuid();
@@ -38,7 +39,11 @@ public class MediaLogicStubTests
 
         // Any call with other parameters returns null (NSubstitute default)
 
-        _mediaLogic = new MediaLogic(_stubbedRepository);
+        _ratingRepository = Substitute.For<IRatingRepository>();
+        _ratingRepository.FetchRatingsByMedia(Arg.Any<Guid>()).Returns(new List<Rating>());
+        _ratingRepository.GetAllRatings().Returns(new List<Rating>());
+        
+        _mediaLogic = new MediaLogic(_stubbedRepository, _ratingRepository);
     }
 
     // Different ids give different results: a movie id gives a MovieDTO, a game id gives a GameDTO
