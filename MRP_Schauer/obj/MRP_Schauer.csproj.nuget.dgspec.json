@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj": {}
+    "/Users/tobiasschauer/repos/MRP Schauer Final/MRP_Schauer/MRP_Schauer.csproj": {}
   },
   "projects": {
-    "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj": {
+    "/Users/tobiasschauer/repos/MRP Schauer Final/MRP_Schauer/MRP_Schauer.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj",
+        "projectUniqueName": "/Users/tobiasschauer/repos/MRP Schauer Final/MRP_Schauer/MRP_Schauer.csproj",
         "projectName": "MRP_Schauer",
-        "projectPath": "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/MRP_Schauer.csproj",
+        "projectPath": "/Users/tobiasschauer/repos/MRP Schauer Final/MRP_Schauer/MRP_Schauer.csproj",
         "packagesPath": "/Users/tobiasschauer/.nuget/packages/",
-        "outputPath": "/Users/tobiasschauer/repos/MRP Schauer/MRP_Schauer/obj/",
+        "outputPath": "/Users/tobiasschauer/repos/MRP Schauer Final/MRP_Schauer/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/tobiasschauer/.nuget/NuGet/NuGet.Config"

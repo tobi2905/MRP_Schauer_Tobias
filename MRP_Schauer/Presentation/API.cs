@@ -55,7 +55,7 @@ internal sealed class API
     
     private ApiResponseDTO Route(HttpListenerRequest request)
     {
-        // "/media/123" === ["media", "123"]
+        // /media/123 -> ["media", "123"]
         string[] parts = request.Url!.AbsolutePath
             .ToLower()
             .Split('/', StringSplitOptions.RemoveEmptyEntries);

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MRP_Schauer")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+20665983a831fd2d7bd40d42e6c4705538ae81e7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a408c736dbaeb09de54e278f40c4d7059c2b7259")]
 [assembly: System.Reflection.AssemblyProductAttribute("MRP_Schauer")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MRP_Schauer")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
